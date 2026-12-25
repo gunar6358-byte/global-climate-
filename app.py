@@ -126,11 +126,10 @@ def live_location():
             "condition": WEATHER_CODES.get(code, "Weather conditions unavailable"),
             "timestamp": current.get("time"),
         })
-    except requests.RequestException:
-        return jsonify({"error": "Live weather is temporarily unavailable. Please try again shortly."}), 502
-    except (KeyError, TypeError, ValueError):
-        return jsonify({"error": "The weather service returned an unexpected response."}), 502
-
-
+except requests.RequestException as e:
+    app.logger.exception("Live Weather API request failed: %s", e)
+    return jsonify({
+        "error": "Live weather is temporarily unavailable. Please try again shortly."
+    }), 502
 if __name__ == "__main__":
     app.run(debug=False)
